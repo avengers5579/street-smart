@@ -1,12 +1,12 @@
 import React, { useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
-import { MessageSquare, Send, Bot, User as UserIcon, Loader2 } from "lucide-react";
+import { MessageSquare, Send, Bot, User as UserIcon, Loader2, Sparkles } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { toast } from "sonner";
+import { toast } from 'react-toastify';
 import axios from "axios";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -16,7 +16,7 @@ const ChatbotPage = ({ user }) => {
   const [messages, setMessages] = useState([
     {
       role: "assistant",
-      content: "Hello! I'm your AI legal assistant. I can help you with:\n\n\u2022 Traffic law queries and violations\n\u2022 Legal advice on Motor Vehicles Act\n\u2022 Understanding fines and penalties\n\u2022 Legal terminology explanations\n\nHow can I assist you today?",
+      content: "Hello! I'm your AI legal assistant. I can help you with:\n\n• Traffic law queries and violations\n• Legal advice on Motor Vehicles Act\n• Understanding fines and penalties\n• Legal terminology explanations\n\nHow can I assist you today?",
       timestamp: new Date(),
     },
   ]);
@@ -56,6 +56,7 @@ const ChatbotPage = ({ user }) => {
       };
 
       setMessages((prev) => [...prev, assistantMessage]);
+      toast.success("Response received!");
     } catch (error) {
       console.error("Error sending message:", error);
       toast.error("Failed to get response. Please try again.");
@@ -98,15 +99,18 @@ const ChatbotPage = ({ user }) => {
         className="container mx-auto max-w-5xl"
       >
         <div className="flex items-center gap-3 mb-8">
-          <MessageSquare className="h-10 w-10 text-teal-400" />
+          <div className="relative">
+            <MessageSquare className="h-12 w-12 text-teal-400" />
+            <Sparkles className="h-6 w-6 text-cyan-400 absolute -top-1 -right-1 animate-pulse" />
+          </div>
           <div>
-            <h1 className="text-4xl font-bold text-teal-400">AI Legal Assistant</h1>
+            <h1 className="text-4xl font-bold bg-gradient-to-r from-teal-400 to-cyan-400 bg-clip-text text-transparent">AI Legal Assistant</h1>
             <p className="text-gray-400 text-sm">Chat with your pocket lawyer</p>
           </div>
         </div>
 
-        <Card className="bg-[#1a1a2e]/70 backdrop-blur-lg border-teal-500/30 shadow-xl" data-testid="chatbot-card">
-          <CardHeader className="border-b border-teal-500/20">
+        <Card className="bg-[#1a1a2e]/80 backdrop-blur-xl border-teal-500/30 shadow-2xl shadow-teal-500/20" data-testid="chatbot-card">
+          <CardHeader className="border-b border-teal-500/20 bg-gradient-to-r from-teal-900/20 to-cyan-900/20">
             <CardTitle className="text-xl text-teal-400 flex items-center gap-2">
               <Bot className="h-6 w-6" />
               Live Chat
@@ -125,20 +129,20 @@ const ChatbotPage = ({ user }) => {
                     className={`flex gap-3 ${message.role === "user" ? "flex-row-reverse" : "flex-row"}`}
                     data-testid={`message-${index}`}
                   >
-                    <Avatar className={`h-10 w-10 ${message.role === "assistant" ? "bg-teal-600" : "bg-gray-700"}`}>
-                      <AvatarFallback>
-                        {message.role === "assistant" ? <Bot className="h-5 w-5" /> : <UserIcon className="h-5 w-5" />}
+                    <Avatar className={`h-10 w-10 ${message.role === "assistant" ? "bg-gradient-to-br from-teal-600 to-cyan-600" : "bg-gradient-to-br from-gray-700 to-gray-800"} shadow-lg`}>
+                      <AvatarFallback className="bg-transparent">
+                        {message.role === "assistant" ? <Bot className="h-5 w-5 text-white" /> : <UserIcon className="h-5 w-5 text-white" />}
                       </AvatarFallback>
                     </Avatar>
                     <div
-                      className={`flex-1 max-w-[80%] rounded-2xl p-4 ${
+                      className={`flex-1 max-w-[80%] rounded-2xl p-4 shadow-lg ${
                         message.role === "assistant"
-                          ? "bg-[#0f0f1e] border border-teal-500/20"
-                          : "bg-teal-600 text-white"
+                          ? "bg-gradient-to-br from-[#0f0f1e] to-[#1a1a2e] border border-teal-500/30"
+                          : "bg-gradient-to-br from-teal-600 to-cyan-600"
                       }`}
                     >
-                      <p className="text-sm whitespace-pre-wrap leading-relaxed">{message.content}</p>
-                      <span className="text-xs opacity-60 mt-2 block">
+                      <p className="text-sm text-white whitespace-pre-wrap leading-relaxed">{message.content}</p>
+                      <span className="text-xs text-white/60 mt-2 block">
                         {message.timestamp.toLocaleTimeString()}
                       </span>
                     </div>
@@ -150,12 +154,12 @@ const ChatbotPage = ({ user }) => {
                     animate={{ opacity: 1 }}
                     className="flex gap-3"
                   >
-                    <Avatar className="h-10 w-10 bg-teal-600">
-                      <AvatarFallback>
-                        <Bot className="h-5 w-5" />
+                    <Avatar className="h-10 w-10 bg-gradient-to-br from-teal-600 to-cyan-600 shadow-lg">
+                      <AvatarFallback className="bg-transparent">
+                        <Bot className="h-5 w-5 text-white" />
                       </AvatarFallback>
                     </Avatar>
-                    <div className="bg-[#0f0f1e] border border-teal-500/20 rounded-2xl p-4">
+                    <div className="bg-gradient-to-br from-[#0f0f1e] to-[#1a1a2e] border border-teal-500/30 rounded-2xl p-4 shadow-lg">
                       <Loader2 className="h-5 w-5 animate-spin text-teal-400" />
                     </div>
                   </motion.div>
@@ -165,8 +169,8 @@ const ChatbotPage = ({ user }) => {
 
             {/* Quick Questions */}
             {messages.length === 1 && (
-              <div className="px-6 py-4 border-t border-teal-500/20">
-                <p className="text-sm text-gray-400 mb-3">Quick questions:</p>
+              <div className="px-6 py-4 border-t border-teal-500/20 bg-[#0f0f1e]/50">
+                <p className="text-sm text-gray-300 mb-3 font-medium">Quick questions:</p>
                 <div className="grid grid-cols-2 gap-2">
                   {quickQuestions.map((question, index) => (
                     <Button
@@ -174,7 +178,7 @@ const ChatbotPage = ({ user }) => {
                       variant="outline"
                       size="sm"
                       onClick={() => handleQuickQuestion(question)}
-                      className="text-xs border-teal-500/30 text-gray-300 hover:bg-teal-900/20 justify-start text-left h-auto py-2"
+                      className="text-xs border-teal-500/30 text-gray-200 hover:bg-teal-900/30 hover:border-teal-400 justify-start text-left h-auto py-3 transition-all"
                     >
                       {question}
                     </Button>
@@ -184,21 +188,21 @@ const ChatbotPage = ({ user }) => {
             )}
 
             {/* Input Area */}
-            <div className="p-6 border-t border-teal-500/20">
+            <div className="p-6 border-t border-teal-500/20 bg-gradient-to-r from-teal-900/10 to-cyan-900/10">
               <div className="flex gap-3">
                 <Textarea
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyPress={handleKeyPress}
                   placeholder="Type your legal question here..."
-                  className="bg-[#0f0f1e] border-teal-500/30 text-gray-200 resize-none"
+                  className="bg-[#0f0f1e] border-teal-500/30 text-gray-200 resize-none focus:border-teal-400 transition-all"
                   rows={2}
                   data-testid="chat-input"
                 />
                 <Button
                   onClick={handleSend}
                   disabled={!input.trim() || loading}
-                  className="bg-teal-600 hover:bg-teal-700 self-end"
+                  className="bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 self-end shadow-lg shadow-teal-500/30"
                   data-testid="send-button"
                 >
                   <Send className="h-5 w-5" />

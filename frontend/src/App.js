@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 import "@/App.css";
 import LoginPage from "@/pages/LoginPage";
 import HomePage from "@/pages/HomePage";
@@ -10,7 +12,6 @@ import GlossaryPage from "@/pages/GlossaryPage";
 import AboutPage from "@/pages/AboutPage";
 import SettingsPage from "@/pages/SettingsPage";
 import Navbar from "@/components/Navbar";
-import { Toaster } from "@/components/ui/sonner";
 
 function App() {
   const [user, setUser] = useState(null);
@@ -38,7 +39,7 @@ function App() {
   if (loading) {
     return (
       <div className="min-h-screen bg-[#0a0a0f] flex items-center justify-center">
-        <div className="text-teal-400 text-xl">Loading...</div>
+        <div className="text-teal-400 text-xl animate-pulse">Loading...</div>
       </div>
     );
   }
@@ -47,7 +48,18 @@ function App() {
     <div className="App">
       <BrowserRouter>
         {user && <Navbar onLogout={handleLogout} />}
-        <Toaster position="top-center" richColors />
+        <ToastContainer
+          position="top-right"
+          autoClose={3000}
+          hideProgressBar={false}
+          newestOnTop={true}
+          closeOnClick
+          rtl={false}
+          pauseOnFocusLoss
+          draggable
+          pauseOnHover
+          theme="dark"
+        />
         <Routes>
           <Route
             path="/login"
