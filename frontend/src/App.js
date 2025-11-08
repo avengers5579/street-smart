@@ -3,10 +3,12 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import "@/App.css";
 import LoginPage from "@/pages/LoginPage";
 import HomePage from "@/pages/HomePage";
+import ChatbotPage from "@/pages/ChatbotPage";
 import FineChecker from "@/pages/FineChecker";
 import ComplaintGenerator from "@/pages/ComplaintGenerator";
 import GlossaryPage from "@/pages/GlossaryPage";
 import AboutPage from "@/pages/AboutPage";
+import SettingsPage from "@/pages/SettingsPage";
 import Navbar from "@/components/Navbar";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -56,6 +58,10 @@ function App() {
             element={user ? <HomePage user={user} /> : <Navigate to="/login" />}
           />
           <Route
+            path="/chatbot"
+            element={user ? <ChatbotPage user={user} /> : <Navigate to="/login" />}
+          />
+          <Route
             path="/fine-checker"
             element={user ? <FineChecker user={user} /> : <Navigate to="/login" />}
           />
@@ -70,6 +76,10 @@ function App() {
           <Route
             path="/about"
             element={user ? <AboutPage /> : <Navigate to="/login" />}
+          />
+          <Route
+            path="/settings"
+            element={user ? <SettingsPage user={user} onLogout={handleLogout} /> : <Navigate to="/login" />}
           />
           <Route path="/" element={<Navigate to={user ? "/home" : "/login"} />} />
         </Routes>
