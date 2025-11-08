@@ -10,9 +10,6 @@ from typing import List, Optional
 import uuid
 from datetime import datetime, timezone
 from emergentintegrations.llm.chat import LlmChat, UserMessage
-import firebase_admin
-from firebase_admin import credentials, auth as firebase_auth
-
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
@@ -26,18 +23,6 @@ app = FastAPI()
 
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
-
-# Firebase Admin SDK (for token verification only)
-try:
-    firebase_admin.get_app()
-except ValueError:
-    # Initialize with minimal config - just for token verification
-    cred = credentials.Certificate({
-        "type": "service_account",
-        "project_id": "street-smart-app",
-        "private_key": "dummy_key",
-        "client_email": "dummy@street-smart-app.iam.gserviceaccount.com",
-    })
 
 # Models
 class User(BaseModel):
