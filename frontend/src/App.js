@@ -1,50 +1,77 @@
-import { useEffect } from "react";
+import React, { useState, useEffect } from "react";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
-
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
-
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
-
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
-
-  return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
-};
+import LoginPage from "@/pages/LoginPage";
+import HomePage from "@/pages/HomePage";
+import FineChecker from "@/pages/FineChecker";
+import ComplaintGenerator from "@/pages/ComplaintGenerator";
+import GlossaryPage from "@/pages/GlossaryPage";
+import AboutPage from "@/pages/AboutPage";
+import Navbar from "@/components/Navbar";
+import { Toaster } from "@/components/ui/sonner";
 
 function App() {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    // Check if user is logged in (from localStorage)
+    const savedUser = localStorage.getItem("user");
+    if (savedUser) {
+      setUser(JSON.parse(savedUser));
+    }
+    setLoading(false);
+  }, []);
+
+  const handleLogin = (userData) => {
+    setUser(userData);
+    localStorage.setItem("user", JSON.stringify(userData));
+  };
+
+  const handleLogout = () => {
+    setUser(null);
+    localStorage.removeItem("user");
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#0a0a0f] flex items-center justify-center">
+        <div className="text-teal-400 text-xl">Loading...</div>
+      </div>
+    );
+  }
+
   return (
     <div className="App">
       <BrowserRouter>
+        {user && <Navbar onLogout={handleLogout} />}
+        <Toaster position="top-center" richColors />
         <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
+          <Route
+            path="/login"
+            element={!user ? <LoginPage onLogin={handleLogin} /> : <Navigate to="/home" />}
+          />
+          <Route
+            path="/home"
+            element={user ? <HomePage user={user} /> : <Navigate to="/login" />}
+          />
+          <Route
+            path="/fine-checker"
+            element={user ? <FineChecker user={user} /> : <Navigate to="/login" />}
+          />
+          <Route
+            path="/complaint"
+            element={user ? <ComplaintGenerator user={user} /> : <Navigate to="/login" />}
+          />
+          <Route
+            path="/glossary"
+            element={user ? <GlossaryPage /> : <Navigate to="/login" />}
+          />
+          <Route
+            path="/about"
+            element={user ? <AboutPage /> : <Navigate to="/login" />}
+          />
+          <Route path="/" element={<Navigate to={user ? "/home" : "/login"} />} />
         </Routes>
       </BrowserRouter>
     </div>
