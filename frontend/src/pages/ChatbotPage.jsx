@@ -16,14 +16,7 @@ const ChatbotPage = ({ user }) => {
   const [messages, setMessages] = useState([
     {
       role: "assistant",
-      content: "Hello! I'm your AI legal assistant. I can help you with:
-
-• Traffic law queries and violations
-• Legal advice on Motor Vehicles Act
-• Understanding fines and penalties
-• Legal terminology explanations
-
-How can I assist you today?",
+      content: "Hello! I'm your AI legal assistant. I can help you with:\n\n\u2022 Traffic law queries and violations\n\u2022 Legal advice on Motor Vehicles Act\n\u2022 Understanding fines and penalties\n\u2022 Legal terminology explanations\n\nHow can I assist you today?",
       timestamp: new Date(),
     },
   ]);
