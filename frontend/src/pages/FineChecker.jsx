@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Scale, Send, History, Wifi, WifiOff } from "lucide-react";
+import { Scale, Send, History, Wifi, WifiOff, Sparkles } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { toast } from "sonner";
+import { toast } from 'react-toastify';
 import axios from "axios";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -22,8 +22,14 @@ const FineChecker = ({ user }) => {
     loadHistory();
     loadOfflineQueries();
 
-    const handleOnline = () => setIsOnline(true);
-    const handleOffline = () => setIsOnline(false);
+    const handleOnline = () => {
+      setIsOnline(true);
+      toast.success("You are back online!");
+    };
+    const handleOffline = () => {
+      setIsOnline(false);
+      toast.warning("You are offline. Using cached responses.");
+    };
 
     window.addEventListener("online", handleOnline);
     window.addEventListener("offline", handleOffline);
@@ -47,11 +53,9 @@ const FineChecker = ({ user }) => {
     try {
       const response = await axios.get(`${API}/offline/queries`);
       setOfflineQueries(response.data);
-      // Cache for offline use
       localStorage.setItem("offlineQueries", JSON.stringify(response.data));
     } catch (error) {
       console.error("Error loading offline queries:", error);
-      // Load from cache
       const cached = localStorage.getItem("offlineQueries");
       if (cached) {
         setOfflineQueries(JSON.parse(cached));
@@ -65,7 +69,6 @@ const FineChecker = ({ user }) => {
 
     setLoading(true);
     try {
-      // Check offline cache first
       if (!isOnline) {
         const cached = offlineQueries.find((q) =>
           q.query.toLowerCase().includes(query.toLowerCase())
@@ -90,8 +93,8 @@ const FineChecker = ({ user }) => {
 
       setHistory([response.data, ...history]);
       setQuery("");
-      toast.success("Response received!");
-      loadOfflineQueries(); // Refresh cache
+      toast.success("Response received from AI!");
+      loadOfflineQueries();
     } catch (error) {
       console.error("Error submitting query:", error);
       toast.error("Failed to get response. Please try again.");
@@ -110,45 +113,47 @@ const FineChecker = ({ user }) => {
       >
         <div className="flex items-center justify-between mb-8">
           <div className="flex items-center gap-3">
-            <Scale className="h-10 w-10 text-teal-400" />
-            <h1 className="text-4xl font-bold text-teal-400">Fine Checker</h1>
+            <div className="relative">
+              <Scale className="h-12 w-12 text-teal-400" />
+              <Sparkles className="h-6 w-6 text-cyan-400 absolute -top-1 -right-1 animate-pulse" />
+            </div>
+            <h1 className="text-4xl font-bold bg-gradient-to-r from-teal-400 to-cyan-400 bg-clip-text text-transparent">Fine Checker</h1>
           </div>
-          <div className="flex items-center gap-2" data-testid="connection-status">
+          <div className="flex items-center gap-2 bg-[#1a1a2e]/70 px-4 py-2 rounded-full border border-teal-500/30" data-testid="connection-status">
             {isOnline ? (
               <>
-                <Wifi className="h-5 w-5 text-green-400" />
-                <span className="text-green-400 text-sm">Online</span>
+                <Wifi className="h-5 w-5 text-green-400 animate-pulse" />
+                <span className="text-green-400 text-sm font-medium">Online</span>
               </>
             ) : (
               <>
                 <WifiOff className="h-5 w-5 text-orange-400" />
-                <span className="text-orange-400 text-sm">Offline</span>
+                <span className="text-orange-400 text-sm font-medium">Offline</span>
               </>
             )}
           </div>
         </div>
 
         <div className="grid md:grid-cols-2 gap-6">
-          {/* Query Input */}
-          <Card className="bg-[#1a1a2e]/60 backdrop-blur-lg border-teal-500/20" data-testid="query-card">
-            <CardHeader>
+          <Card className="bg-[#1a1a2e]/80 backdrop-blur-xl border-teal-500/30 shadow-2xl shadow-teal-500/20" data-testid="query-card">
+            <CardHeader className="bg-gradient-to-r from-teal-900/20 to-cyan-900/20 border-b border-teal-500/20">
               <CardTitle className="text-2xl text-teal-400">Ask Your Legal Question</CardTitle>
-              <CardDescription className="text-gray-400">
+              <CardDescription className="text-gray-300">
                 Get instant legal advice on Indian traffic laws
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="pt-6">
               <form onSubmit={handleSubmit} className="space-y-4">
                 <Textarea
                   placeholder="Example: Is helmet mandatory on highways? What's the fine for riding without helmet?"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  className="min-h-[200px] bg-[#0f0f1e] border-teal-500/30 text-gray-200"
+                  className="min-h-[200px] bg-[#0f0f1e] border-teal-500/30 text-gray-200 focus:border-teal-400 transition-all"
                   data-testid="query-input"
                 />
                 <Button
                   type="submit"
-                  className="w-full bg-teal-600 hover:bg-teal-700"
+                  className="w-full bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 shadow-lg shadow-teal-500/30 h-12"
                   disabled={loading || !query.trim()}
                   data-testid="query-submit-button"
                 >
@@ -156,7 +161,7 @@ const FineChecker = ({ user }) => {
                     "Processing..."
                   ) : (
                     <>
-                      <Send className="h-4 w-4 mr-2" />
+                      <Send className="h-5 w-5 mr-2" />
                       Get Answer
                     </>
                   )}
@@ -165,21 +170,23 @@ const FineChecker = ({ user }) => {
             </CardContent>
           </Card>
 
-          {/* Query History */}
-          <Card className="bg-[#1a1a2e]/60 backdrop-blur-lg border-teal-500/20" data-testid="history-card">
-            <CardHeader>
+          <Card className="bg-[#1a1a2e]/80 backdrop-blur-xl border-teal-500/30 shadow-2xl shadow-teal-500/20" data-testid="history-card">
+            <CardHeader className="bg-gradient-to-r from-teal-900/20 to-cyan-900/20 border-b border-teal-500/20">
               <CardTitle className="text-2xl text-teal-400 flex items-center gap-2">
                 <History className="h-6 w-6" />
                 Query History
               </CardTitle>
-              <CardDescription className="text-gray-400">
+              <CardDescription className="text-gray-300">
                 Your recent legal queries
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="pt-6">
               <ScrollArea className="h-[400px] pr-4">
                 {history.length === 0 ? (
-                  <p className="text-gray-500 text-center py-8">No queries yet</p>
+                  <div className="text-center py-12">
+                    <History className="h-16 w-16 text-gray-600 mx-auto mb-4" />
+                    <p className="text-gray-500">No queries yet</p>
+                  </div>
                 ) : (
                   <div className="space-y-4">
                     {history.map((item, index) => (
@@ -188,11 +195,11 @@ const FineChecker = ({ user }) => {
                         initial={{ opacity: 0, x: -20 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: index * 0.1 }}
-                        className="p-4 bg-[#0f0f1e] rounded-lg border border-teal-500/20"
+                        className="p-4 bg-gradient-to-br from-[#0f0f1e] to-[#1a1a2e] rounded-xl border border-teal-500/20 hover:border-teal-500/40 transition-all shadow-lg"
                         data-testid={`history-item-${index}`}
                       >
-                        <p className="text-sm text-gray-400 mb-2 font-medium">{item.query}</p>
-                        <p className="text-teal-300 text-sm whitespace-pre-wrap">{item.response}</p>
+                        <p className="text-sm text-gray-300 mb-2 font-medium">{item.query}</p>
+                        <p className="text-teal-300 text-sm whitespace-pre-wrap leading-relaxed">{item.response}</p>
                       </motion.div>
                     ))}
                   </div>
